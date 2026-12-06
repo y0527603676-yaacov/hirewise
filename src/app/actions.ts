@@ -11,7 +11,7 @@ import { mailConfigured, mailHtml, sendMail } from "@/lib/mail";
 import { LANG_COOKIE, visitorLocale } from "@/lib/locale";
 import { appUrl } from "@/lib/constants";
 import { getT, isLocale, type Locale } from "@/i18n";
-import { createJob, regenerate, type JobFormResult } from "@/lib/jobs";
+import { createJob, regenerate, updateProfileConfig, type JobFormResult } from "@/lib/jobs";
 import { deleteSubmission, retryEvaluation, unlockSubmission, type UnlockResult } from "@/lib/evaluation";
 import { createCheckout, type CheckoutResult } from "@/lib/payments";
 import { isCurrency, isPack, mergePrices } from "@/lib/core/pricing";
@@ -91,6 +91,13 @@ export async function createJobAction(raw: Record<string, string>): Promise<JobF
   return r;
 }
 
+export async function profileConfigAction(jobId: string, raw: Record<string, string>) {
+  const user = await requireUser();
+  const r = await updateProfileConfig(user, jobId, raw);
+  if (r.ok) revalidatePath(`/app/jobs/${jobId}`);
+  return r;
+}
+
 export async function regenerateAction(jobId: string) {
   const user = await requireUser();
   const r = await regenerate(user, jobId);
@@ -140,7 +147,7 @@ export async function checkoutAction(raw: { pack: string; fullName?: string; pho
 }
 
 // ---------- candidate ----------
-export async function startAssessmentAction(slug: string, raw: { fullName: string; email: string; phone: string; locale: string; accommodation: boolean; consent: boolean; address?: string }): Promise<StartResult> {
+export async function startAssessmentAction(slug: string, raw: { fullName: string; email: string; phone: string; locale: string; accommodation: boolean; consent: boolean; address?: string; profile?: Record<string, unknown> }): Promise<StartResult> {
   const r = await startAssessment(slug, raw);
   if (r.ok && isLocale(raw.locale)) (await cookies()).set(LANG_COOKIE, raw.locale, { path: "/", maxAge: 365 * 86400, sameSite: "lax" });
   return r;

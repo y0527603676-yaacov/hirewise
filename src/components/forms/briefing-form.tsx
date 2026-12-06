@@ -4,10 +4,14 @@ import { useRouter } from "next/navigation";
 import { Loader2, PlayCircle } from "lucide-react";
 import { startAssessmentAction } from "@/app/actions";
 import type { Dict } from "@/i18n/en";
+import type { ProfileDict } from "@/i18n/profile";
+import type { ProfileConfig } from "@/lib/core/profile";
+import { ProfileFields } from "./profile-fields";
 
-export function BriefingForm({ d, slug, locale, gendered }: { d: Dict; slug: string; locale: string; gendered: boolean }) {
+export function BriefingForm({ d, pd, cfg, slug, locale, gendered }: { d: Dict; pd: ProfileDict; cfg: ProfileConfig; slug: string; locale: string; gendered: boolean }) {
   const router = useRouter();
   const [f, setF] = useState({ fullName: "", email: "", phone: "", accommodation: false, consent: false, address: "" });
+  const [p, setP] = useState<Record<string, string>>({});
   const [bad, setBad] = useState<string[]>([]);
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
@@ -18,9 +22,12 @@ export function BriefingForm({ d, slug, locale, gendered }: { d: Dict; slug: str
         e.preventDefault();
         start(async () => {
           setMsg("");
-          const r = await startAssessmentAction(slug, { ...f, locale });
+          const r = await startAssessmentAction(slug, { ...f, locale, profile: p });
           if (r.ok) return router.push(`/a/${slug}/test`);
-          if (r.code === "invalid") setBad(r.fields || []);
+          if (r.code === "invalid") {
+            setBad(r.fields || []);
+            setMsg(pd.errField);
+          }
           else setMsg(r.code === "already" ? d.cAlready : r.code === "closed" ? d.cClosed : d.errGeneric);
         });
       }}
@@ -37,8 +44,9 @@ export function BriefingForm({ d, slug, locale, gendered }: { d: Dict; slug: str
           {bad.includes("email") && <p className="err">{d.errEmail}</p>}
         </div>
         <div>
-          <label className="label" htmlFor="ph">{d.cPhone} <span className="font-normal text-ink/40">({d.optional})</span></label>
-          <input id="ph" type="tel" dir="ltr" className="input" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} autoComplete="tel" />
+          <label className="label" htmlFor="ph">{d.cPhone}</label>
+          <input id="ph" type="tel" dir="ltr" className={`input ${bad.includes("phone") ? "border-red-400" : ""}`} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} autoComplete="tel" />
+          {bad.includes("phone") && <p className="err">{pd.errField}</p>}
         </div>
       </div>
       {gendered && (
@@ -51,6 +59,7 @@ export function BriefingForm({ d, slug, locale, gendered }: { d: Dict; slug: str
           </div>
         </div>
       )}
+      <ProfileFields pd={pd} cfg={cfg} v={p} set={(k, val) => setP((x) => ({ ...x, [k]: val }))} bad={bad} />
       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-ink/10 bg-white p-3 text-sm">
         <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" checked={f.accommodation} onChange={(e) => setF({ ...f, accommodation: e.target.checked })} />
         <span>{d.cAccommodation}</span>

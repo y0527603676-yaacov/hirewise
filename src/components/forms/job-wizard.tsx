@@ -5,6 +5,8 @@ import { AlertTriangle, Loader2, Sparkles } from "lucide-react";
 import { createJobAction } from "@/app/actions";
 import { FieldAssist } from "./field-assist";
 import type { Dict } from "@/i18n/en";
+import type { ProfileDict } from "@/i18n/profile";
+import { ProfileConfigFields, type ProfileIssue } from "./profile-config";
 
 type F = Record<string, string>;
 const TEXTS_ROLE = ["title", "department", "responsibilities", "requiredSkills"] as const;
@@ -21,12 +23,13 @@ const HINT: Partial<Record<string, keyof Dict>> = {
 
 type Issue = { field: string; quote: string; category: string; explanation: string; suggestion: string };
 
-export function JobWizard({ d, defaultJurisdiction, basis, locale }: { d: Dict; defaultJurisdiction: string; basis: Record<string, string>; locale: string }) {
+export function JobWizard({ d, pd, defaultJurisdiction, basis, locale }: { d: Dict; pd: ProfileDict; defaultJurisdiction: string; basis: Record<string, string>; locale: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [f, setF] = useState<F>({ employmentType: "full", locationType: "onsite", jurisdiction: defaultJurisdiction, paceOfWork: "dynamic", pressureLevel: "medium", autonomyVsSupervision: "balanced" });
   const [missing, setMissing] = useState<string[]>([]);
   const [issues, setIssues] = useState<Issue[]>([]);
+  const [pIssues, setPIssues] = useState<ProfileIssue[]>([]);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
@@ -83,6 +86,7 @@ export function JobWizard({ d, defaultJurisdiction, basis, locale }: { d: Dict; 
     start(async () => {
       setErr("");
       setIssues([]);
+      setPIssues([]);
       const r = await createJobAction(f);
       if (r.ok) return router.push(`/app/jobs/${r.jobId}`);
       if (r.code === "missing") {
@@ -92,6 +96,9 @@ export function JobWizard({ d, defaultJurisdiction, basis, locale }: { d: Dict; 
         setIssues(r.issues);
         setStep(r.issues.some((x) => (TEXTS_ROLE as readonly string[]).includes(x.field)) ? 0 : 1);
         window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (r.code === "profile") {
+        setPIssues(r.issues);
+        setErr(pd.cfgRejected);
       } else setErr(r.code === "ai_off" ? d.aiOff : d.errGeneric);
     });
 
@@ -167,6 +174,9 @@ export function JobWizard({ d, defaultJurisdiction, basis, locale }: { d: Dict; 
                 </div>
               ))}
             </dl>
+            <div className="border-t border-ink/[0.07] pt-4">
+              <ProfileConfigFields pd={pd} jurisdiction={f.jurisdiction} v={f} set={set} issues={pIssues} />
+            </div>
             <p className="rounded-xl bg-brand/[0.05] p-4 text-sm leading-relaxed text-ink/75"><Sparkles className="me-1 inline h-4 w-4 text-brand" />{d.reviewNote}</p>
             {err && <p className="err">{err}</p>}
           </div>

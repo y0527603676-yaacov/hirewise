@@ -52,6 +52,7 @@ export const jobProfiles = sqliteTable("job_profiles", {
   genAttempts: integer("gen_attempts").notNull().default(0),
   genStartedAt: ts("gen_started_at"),
   roleKey: text("role_key"),
+  profileConfig: text("profile_config"), // JSON ProfileConfig: optional and approved sensitive candidate details
   baseLocale: text("base_locale").notNull().default("en"),
   createdAt: ts("created_at").notNull(),
 });
@@ -90,6 +91,7 @@ export const candidates = sqliteTable("candidates", {
   phone: text("phone"),
   locale: text("locale").notNull(),
   accommodation: integer("accommodation", { mode: "boolean" }).notNull().default(false),
+  profile: text("profile"), // JSON CandidateProfile
   createdAt: ts("created_at").notNull(),
 });
 

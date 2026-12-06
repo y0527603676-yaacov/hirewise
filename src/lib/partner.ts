@@ -4,6 +4,8 @@
  * Authentication: headers "x-partner: <name>" and "Authorization: Bearer <key>", the key being the secret
  * PARTNER_KEY_<NAME> on this Worker. Nothing here is reachable without it.
  */
+import { profileDict, profileRows } from "@/i18n/profile";
+import { parseConfig, parseProfile } from "./core/profile";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb, getSetting, newId, putSetting } from "./db";
@@ -173,6 +175,14 @@ export async function reportView(u: User, subId: string) {
       answer: answers[q.id]?.text || "", seconds: secondsUsed(answers[q.id]), timedOut: Boolean(answers[q.id]?.timedOut),
       score: perQ.find((p) => p.id === q.id)?.score ?? null, note: perQ.find((p) => p.id === q.id)?.note ?? "",
     })),
+    details: (() => {
+      const pd = profileDict(loc);
+      const { rows, sensitive } = profileRows(parseProfile(c.profile), parseConfig(j.profileConfig), loc);
+      return {
+        title: pd.repTitle, email: c.email, phone: c.phone, whatsapp: pd.repWhatsapp,
+        rows: c.profile ? rows : [], sensitive, sensitiveTitle: pd.repSens, sensitiveNote: pd.repSensNote,
+      };
+    })(),
     disclaimer: t("repHuman"),
   };
 }

@@ -4,7 +4,8 @@ import { getDb, newId } from "./db";
 import { assessments, candidateSubmissions, jobProfiles, managerQuestionnaires, type Assessment, type JobProfile, type Questionnaire, type User } from "./schema";
 import { AssessmentSchema, type AssessmentContent } from "./core/schemas";
 import { isJurisdiction, scan, type Jurisdiction } from "./core/compliance";
-import { aiEnabled, GENDERED, generateAssessment, judgeCompliance, translateAssessment, type Address, type JobInput } from "./ai";
+import { aiEnabled, GENDERED, generateAssessment, judgeCompliance, reviewSensitiveReasons, translateAssessment, type Address, type JobInput } from "./ai";
+import { configFromForm, type ProfileConfig, type Sensitive } from "./core/profile";
 import { isLocale, type Locale } from "@/i18n";
 
 export const EMPLOYMENT_TYPES = ["full", "part", "contract", "intern"] as const;
@@ -26,7 +27,47 @@ export type JobFormResult =
   | { ok: true; jobId: string }
   | { ok: false; code: "missing"; fields: TextField[] }
   | { ok: false; code: "compliance"; issues: { field: string; quote: string; category: string; explanation: string; suggestion: string }[]; jurisdiction: Jurisdiction }
+  | { ok: false; code: "profile"; issues: { field: Sensitive; explanation: string }[] }
   | { ok: false; code: "ai_off" | "ai_failed" };
+
+export type ProfileCheck = { ok: true; config: ProfileConfig } | { ok: false; code: "profile"; issues: { field: Sensitive; explanation: string }[] } | { ok: false; code: "ai_off" };
+
+/** Builds the role's candidate-details configuration. Sensitive fields need a job-inherent reason that passes the AI review (fails closed). */
+export async function checkProfileConfig(raw: Record<string, unknown>, job: { title: string; responsibilities: string; requiredSkills: string; jurisdiction: string }, locale: Locale): Promise<ProfileCheck> {
+  const { config, requested, short } = configFromForm(raw, job.jurisdiction);
+  if (short.length) return { ok: false, code: "profile", issues: short.map((field) => ({ field, explanation: "" })) };
+  const keys = Object.keys(requested) as Sensitive[];
+  if (!keys.length) return { ok: true, config };
+  if (!aiEnabled()) return { ok: false, code: "ai_off" };
+  let decisions: { field: string; approved: boolean; explanation: string }[];
+  try {
+    decisions = (await reviewSensitiveReasons(job, requested, locale)).decisions;
+  } catch {
+    return { ok: false, code: "ai_off" };
+  }
+  const issues: { field: Sensitive; explanation: string }[] = [];
+  const approved: Partial<Record<Sensitive, string>> = {};
+  for (const k of keys) {
+    const d = decisions.find((x) => x.field === k);
+    if (d?.approved) approved[k] = requested[k]!;
+    else issues.push({ field: k, explanation: d?.explanation || "" });
+  }
+  if (issues.length) return { ok: false, code: "profile", issues };
+  return { ok: true, config: { ...config, sensitive: approved } };
+}
+
+/** Changes which details candidates of an existing role fill in */
+export async function updateProfileConfig(user: User, jobId: string, raw: Record<string, unknown>): Promise<ProfileCheck> {
+  const full = await getOwnedJob(user, jobId);
+  if (!full) return { ok: false, code: "profile", issues: [] };
+  const locale = (isLocale(user.locale) ? user.locale : "en") as Locale;
+  const r = await checkProfileConfig(raw, full.job, locale);
+  if (r.ok) {
+    const db = await getDb();
+    await db.update(jobProfiles).set({ profileConfig: JSON.stringify(r.config) }).where(eq(jobProfiles.id, jobId));
+  }
+  return r;
+}
 
 const pick = <T extends readonly string[]>(list: T, v: string, dflt: T[number]): T[number] => (list.includes(v) ? v : dflt);
 
@@ -73,6 +114,8 @@ export async function createJob(user: User, raw: Record<string, unknown>): Promi
   const issues = await checkCompliance(f, locale);
   if (issues.length) return { ok: false, code: "compliance", issues, jurisdiction: f.jurisdiction as Jurisdiction };
   if (!aiEnabled()) return { ok: false, code: "ai_off" };
+  const prof = await checkProfileConfig(raw, f, locale);
+  if (!prof.ok) return prof;
   let content: AssessmentContent;
   try {
     content = await generateAssessment(toJobInput(f), locale);
@@ -85,6 +128,7 @@ export async function createJob(user: User, raw: Record<string, unknown>): Promi
   await db.insert(jobProfiles).values({
     id: jobId, userId: user.id, title: f.title, department: f.department || null, employmentType: f.employmentType, locationType: f.locationType,
     jurisdiction: f.jurisdiction, responsibilities: f.responsibilities, requiredSkills: f.requiredSkills, uniqueSlug: newSlug(), baseLocale: locale, createdAt: now,
+    profileConfig: JSON.stringify(prof.config),
   });
   await db.insert(managerQuestionnaires).values({
     id: newId(), jobProfileId: jobId, paceOfWork: f.paceOfWork, pressureLevel: f.pressureLevel, autonomyVsSupervision: f.autonomyVsSupervision,
@@ -179,6 +223,8 @@ export async function createJobPending(user: User, raw: Record<string, unknown>,
     id: jobId, userId: user.id, title: f.title, department: f.department || null, employmentType: f.employmentType, locationType: f.locationType,
     jurisdiction: f.jurisdiction, responsibilities: f.responsibilities, requiredSkills: f.requiredSkills, uniqueSlug: newSlug(), baseLocale: locale,
     status: "GENERATING", roleKey: roleKey ? String(roleKey).slice(0, 40) : null, createdAt: new Date(),
+    // Partner platforms may switch on the job-related extras only (never sensitive details)
+    profileConfig: JSON.stringify(configFromForm(raw, "").config),
   });
   await db.insert(managerQuestionnaires).values({
     id: newId(), jobProfileId: jobId, paceOfWork: f.paceOfWork, pressureLevel: f.pressureLevel, autonomyVsSupervision: f.autonomyVsSupervision,

@@ -3,7 +3,7 @@
  * Candidate answers are always passed as data inside tags, never as instructions.
  */
 import { z, type ZodType, type ZodTypeDef } from "zod";
-import { ASSESSMENT_JSON, AssessmentSchema, COMPLIANCE_JSON, ComplianceSchema, REPORT_JSON, ReportSchema, type AssessmentContent, type ComplianceResult, type ReportContent } from "./core/schemas";
+import { ASSESSMENT_JSON, AssessmentSchema, COMPLIANCE_JSON, ComplianceSchema, REASON_REVIEW_JSON, ReasonReviewSchema, REPORT_JSON, ReportSchema, type AssessmentContent, type ComplianceResult, type ReasonReview, type ReportContent } from "./core/schemas";
 import { complianceRules, LEGAL_BASIS, type Hit, type Jurisdiction } from "./core/compliance";
 import { normalizeLimits, TOTAL_SEC } from "./core/timing";
 import { scoreChoice } from "./core/choice";
@@ -229,6 +229,26 @@ A problem: preferring, excluding or judging candidates by age, sex, family statu
 Return only real problems. For each: the field, the exact quote, the category, a one-sentence explanation, and a job-related rewording.
 <flagged>${JSON.stringify(hits)}</flagged>
 <fields>${JSON.stringify(fields)}</fields>`,
+  });
+}
+
+/**
+ * Reviews why an employer wants a protected detail (age, family status, religious lifestyle) from candidates.
+ * Israeli law (Equal Employment Opportunities Law, s.2(c)) allows a distinction only when the nature or essence of the role requires it.
+ */
+export async function reviewSensitiveReasons(job: { title: string; responsibilities: string; requiredSkills: string }, reasons: Record<string, string>, locale: Locale): Promise<ReasonReview> {
+  return callTool({
+    tool: "submit_decisions",
+    schema: REASON_REVIEW_JSON,
+    zod: ReasonReviewSchema,
+    maxTokens: 2000,
+    system: `You are a strict Israeli employment-law reviewer. Legal frame: Israel's Equal Employment Opportunities Law 1988, section 2 (protected grounds include age, personal/family status, parenthood, religion and worldview) and section 2(c): a distinction is not discrimination only when it is required by the character or the essence of the role or position. The burden is on the employer. Answer in ${LOCALE_EN[locale]}.`,
+    user: `An employer wants candidates for this role to state some protected details before an assessment. For each requested field decide whether the stated reason shows that the nature or essence of THIS role genuinely requires that detail.
+Approve only a concrete, job-inherent need, for example: religious lifestyle for a teacher, rabbi, kashrut supervisor or educator in a religious institution, or a role whose core is religious service; a specific age only for a legal age requirement or a role whose essence depends on it.
+Reject convenience, customer or team preferences, "cultural fit", "to know the candidate better", stereotypes about availability or commitment, insurance or cost. Family status is almost never inherent to a role: reject unless the reason is truly exceptional and job-inherent.
+For each field return approved true/false and a one-sentence explanation addressed to the employer.
+<role>${JSON.stringify(job)}</role>
+<requested>${JSON.stringify(reasons)}</requested>`,
   });
 }
 

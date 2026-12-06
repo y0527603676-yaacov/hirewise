@@ -14,6 +14,8 @@ import { PendingWatcher, PrintButton, RetryButton, UnlockButton } from "@/compon
 import { ScoreRing } from "@/components/ui";
 import { deleteCandidateAction } from "@/app/actions";
 import { LOCALE_NAMES, isLocale } from "@/i18n";
+import { profileDict, profileRows } from "@/i18n/profile";
+import { parseConfig, parseProfile } from "@/lib/core/profile";
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -128,7 +130,13 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const qs = parseAssessment(a).questions;
   const answers = safeJson<Answers>(s.answers, {});
   const perQ = safeJson<{ id: string; score: number; note: string }[]>(r.perQuestion, []);
+  const pd = profileDict(locale);
+  const { rows: pRows, sensitive } = profileRows(parseProfile(c.profile), parseConfig(j.profileConfig), locale);
   const data: ReportData = {
+    details: {
+      labels: { title: pd.repTitle, contact: pd.repContact, email: pd.repEmail, phone: pd.repPhone, whatsapp: pd.repWhatsapp, sens: pd.repSens, sensNote: pd.repSensNote },
+      email: c.email, phone: c.phone, rows: c.profile ? pRows : [], sensitive,
+    },
     name: c.fullName,
     role: j.title,
     answeredIn: t("answeredIn", { lang: langName }),

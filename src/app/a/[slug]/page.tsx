@@ -5,6 +5,8 @@ import { visitorLocale } from "@/lib/locale";
 import { retentionMonths } from "@/lib/constants";
 import { BriefingForm } from "@/components/forms/briefing-form";
 import { LangLinks, Logo } from "@/components/ui";
+import { profileDict } from "@/i18n/profile";
+import { parseConfig } from "@/lib/core/profile";
 import { DICTS, dirOf, getT, isLocale, type Locale } from "@/i18n";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +58,7 @@ export default async function Briefing({ params, searchParams }: { params: Promi
               <p className="flex gap-2"><Lock className="mt-0.5 h-4 w-4 shrink-0" />{t("cData", { months: retentionMonths(), email: owner.contactEmail || "" })}</p>
             </div>
             <p className="mt-5 text-sm text-ink/60">{t("cLangHint")}</p>
-            <div className="mt-4"><BriefingForm d={DICTS[locale]} slug={slug} locale={locale} gendered={locale === "he" || locale === "ar"} /></div>
+            <div className="mt-4"><BriefingForm d={DICTS[locale]} pd={profileDict(locale)} cfg={parseConfig(job.profileConfig)} slug={slug} locale={locale} gendered={locale === "he" || locale === "ar"} /></div>
           </>
         )}
       </div>

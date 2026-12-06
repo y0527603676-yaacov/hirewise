@@ -14,6 +14,9 @@ import { CandidateLink, RegenerateButton } from "@/components/forms/job-tools";
 import { StatusBadge } from "@/components/status";
 import { Notice } from "@/components/ui";
 import type { IntegrityLevel } from "@/lib/core/integrity";
+import { ProfileConfigEditor } from "@/components/forms/profile-config";
+import { profileDict } from "@/i18n/profile";
+import { parseConfig } from "@/lib/core/profile";
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -108,6 +111,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           </div>
         )}
       </section>
+
+      <ProfileConfigEditor pd={profileDict(locale)} jobId={job.id} jurisdiction={job.jurisdiction} initial={parseConfig(job.profileConfig)} errText={t("errGeneric")} />
 
       {content && (
         <section className="card">

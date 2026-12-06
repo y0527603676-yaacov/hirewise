@@ -10,6 +10,7 @@ import { sync, saveDraft, submit, secondsUsed, type Answers, type RoomState } fr
 import { effectiveLimit, remaining } from "./core/timing";
 import { integrityOf } from "./scoring";
 import { validPick } from "./core/choice";
+import { cleanProfile, parseConfig } from "./core/profile";
 import { background } from "./cf";
 import { scheduleEvaluation } from "./evaluation";
 import { mailConfigured, mailHtml, sendMail } from "./mail";
@@ -31,7 +32,7 @@ export async function jobBySlug(slug: string) {
 export type StartResult = { ok: true } | { ok: false; code: "closed" | "already" | "invalid" | "ai_failed"; fields?: string[] };
 
 /** Starts (or resumes) the assessment for a candidate. One attempt per email per role. */
-export async function startAssessment(slug: string, raw: { fullName: string; email: string; phone: string; locale: string; accommodation: boolean; consent: boolean; address?: string }): Promise<StartResult> {
+export async function startAssessment(slug: string, raw: { fullName: string; email: string; phone: string; locale: string; accommodation: boolean; consent: boolean; address?: string; profile?: Record<string, unknown> }): Promise<StartResult> {
   const found = await jobBySlug(slug);
   if (!found || found.job.status !== "ACTIVE" || !found.owner.company || !found.owner.contactEmail) return { ok: false, code: "closed" };
   const fullName = raw.fullName.trim().replace(/\s+/g, " ").slice(0, 100);
@@ -60,6 +61,11 @@ export async function startAssessment(slug: string, raw: { fullName: string; ema
     (await cookies()).set(CAND_COOKIE, tok, COOKIE);
     return { ok: true };
   }
+  // New attempt: phone and the candidate's details are required
+  if (String(raw.phone || "").replace(/\D/g, "").length < 7) bad.push("phone");
+  const { profile, bad: badProfile } = cleanProfile(raw.profile, parseConfig(found.job.profileConfig));
+  bad.push(...badProfile.map((k) => `p.${k}`));
+  if (bad.length) return { ok: false, code: "invalid", fields: bad };
 
   let assessment;
   try {
@@ -70,7 +76,7 @@ export async function startAssessment(slug: string, raw: { fullName: string; ema
   if (!assessment) return { ok: false, code: "closed" };
   const candidateId = newId();
   const now = new Date();
-  await db.insert(candidates).values({ id: candidateId, assessmentId: assessment.id, jobProfileId: found.job.id, fullName, email, phone: raw.phone.trim().slice(0, 30) || null, locale, accommodation: raw.accommodation, createdAt: now });
+  await db.insert(candidates).values({ id: candidateId, assessmentId: assessment.id, jobProfileId: found.job.id, fullName, email, phone: raw.phone.trim().slice(0, 30) || null, locale, accommodation: raw.accommodation, profile: JSON.stringify(profile), createdAt: now });
   const tok = randomBytes(24).toString("hex");
   await db.insert(candidateSubmissions).values({ id: newId(), candidateId, assessmentId: assessment.id, jobProfileId: found.job.id, token: sha(tok), briefingAgreedAt: now, status: "IN_PROGRESS" });
   (await cookies()).set(CAND_COOKIE, tok, COOKIE);

@@ -33,6 +33,9 @@ const MIGRATIONS: string[] = [
   "ALTER TABLE job_profiles ADD COLUMN gen_attempts INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE job_profiles ADD COLUMN gen_started_at INTEGER",
   "ALTER TABLE job_profiles ADD COLUMN role_key TEXT",
+  // Candidate details before the assessment
+  "ALTER TABLE job_profiles ADD COLUMN profile_config TEXT",
+  "ALTER TABLE candidates ADD COLUMN profile TEXT",
 ];
 
 const g = globalThis as unknown as { __hwSchemaReady?: boolean };

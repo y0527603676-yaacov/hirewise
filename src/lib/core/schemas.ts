@@ -74,3 +74,10 @@ export const REPORT_JSON = obj({
   integrityNote: str,
 });
 export const COMPLIANCE_JSON = obj({ issues: arr(obj({ field: str, quote: str, category: str, explanation: str, suggestion: str })) });
+
+/** AI review of the employer's reasons for asking sensitive candidate details */
+export const ReasonReviewSchema = z.object({
+  decisions: z.array(z.object({ field: z.string(), approved: z.boolean(), explanation: z.string().max(1500) })).transform((a) => a.slice(0, 5)),
+});
+export type ReasonReview = z.infer<typeof ReasonReviewSchema>;
+export const REASON_REVIEW_JSON = obj({ decisions: arr(obj({ field: { type: "string", enum: ["age", "marital", "religion"] }, approved: { type: "boolean" }, explanation: str })) });

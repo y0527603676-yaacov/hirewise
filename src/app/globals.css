@@ -29,8 +29,10 @@ body {
 
 :focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.print-only { display: none; }
 @media print {
   .no-print { display: none !important; }
+  .print-only { display: block !important; }
   body { background: #fff; }
   .card { box-shadow: none; border-color: #ddd; break-inside: avoid; }
 }
