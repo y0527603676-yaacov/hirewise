@@ -51,6 +51,31 @@ const en = {
   repSensNote: "Not part of the score. Use them only to the extent the role's nature requires; any other use may be unlawful discrimination.",
   repNone: "Not provided",
   repYears: "{n} years",
+  // follow-up request (after the test)
+  reqHead: "{company} asks you to add a few details to your application for: {role}",
+  reqIntro: "It takes about two minutes. Only these details are added — your test is not reopened.",
+  reqPhone: "Phone",
+  reqConsent: "I agree that these details are sent to the employer, as part of my application.",
+  reqSend: "Send details",
+  reqThanks: "Thank you! Your details were sent to the employer.",
+  reqThanksEdit: "You can open this link again to correct them.",
+  reqInvalid: "This link is not valid or has expired.",
+  reqMailSubject: "{company}: a few more details for your application",
+  reqMailLine: "Thank you for completing the assessment for {role}. {company} asks you to add a few short details to your application.",
+  reqMailBtn: "Add my details",
+  // employer
+  reqBtn: "Ask the candidate to complete details",
+  reqBtnAgain: "Send the request again",
+  reqExplain: "The candidate gets a short form (start date, experience, and the details set for this role) without retaking the test.",
+  reqSent: "Request sent by email",
+  reqNoMail: "Email is not configured — send the link yourself:",
+  reqCopy: "Copy link", reqCopied: "Copied",
+  reqWa: "Send on WhatsApp",
+  reqWaText: "Hi {name}, thank you for completing our assessment for {role}. Please add a few short details here: {link}",
+  reqAsked: "Request sent on {date}, waiting for the candidate",
+  reqDoneMailSubject: "{name} completed their details",
+  reqDoneMailLine: "{name} completed the details for {role}. They now appear in the report.",
+  reqOpenReport: "Open the report",
 };
 export type ProfileDict = typeof en;
 
@@ -100,6 +125,29 @@ const he: ProfileDict = {
   repSensNote: "לא נכללו בציון. מותר להתחשב בהם רק במידה שאופי התפקיד מחייב. שימוש אחר עלול להיות אפליה אסורה.",
   repNone: "לא צוין",
   repYears: "{n} שנים",
+  reqHead: "{company} מבקשת להשלים כמה פרטים למועמדות שלך לתפקיד: {role}",
+  reqIntro: "זה לוקח כשתי דקות. רק הפרטים האלה מתווספים, המבחן לא נפתח מחדש.",
+  reqPhone: "טלפון",
+  reqConsent: "אני מסכים/ה שהפרטים יישלחו למעסיק כחלק מהמועמדות שלי.",
+  reqSend: "שליחת הפרטים",
+  reqThanks: "תודה! הפרטים נשלחו למעסיק.",
+  reqThanksEdit: "אפשר לפתוח שוב את הקישור כדי לתקן.",
+  reqInvalid: "הקישור אינו בתוקף.",
+  reqMailSubject: "{company}: עוד כמה פרטים למועמדות שלך",
+  reqMailLine: "תודה שהשלמת את המבחן לתפקיד {role}. {company} מבקשת להוסיף כמה פרטים קצרים למועמדות שלך.",
+  reqMailBtn: "להשלמת הפרטים",
+  reqBtn: "בקשה מהמועמד להשלים פרטים",
+  reqBtnAgain: "שליחת הבקשה שוב",
+  reqExplain: "המועמד מקבל טופס קצר (מועד תחילה, ניסיון והפרטים שהוגדרו למשרה) בלי לעשות את המבחן מחדש.",
+  reqSent: "הבקשה נשלחה במייל",
+  reqNoMail: "המייל לא מוגדר. שלח את הקישור בעצמך:",
+  reqCopy: "העתקת הקישור", reqCopied: "הועתק",
+  reqWa: "שליחה בוואטסאפ",
+  reqWaText: "שלום {name}, תודה שהשלמת את המבחן לתפקיד {role}. נשמח אם תשלים/י כמה פרטים קצרים כאן: {link}",
+  reqAsked: "נשלחה בקשה ב-{date}, ממתין למועמד",
+  reqDoneMailSubject: "{name} השלים/ה את הפרטים",
+  reqDoneMailLine: "{name} השלים/ה את הפרטים לתפקיד {role}. הם מופיעים עכשיו בדו\"ח.",
+  reqOpenReport: "לפתיחת הדו\"ח",
 };
 
 const ar: Partial<ProfileDict> = {
@@ -118,6 +166,10 @@ const ar: Partial<ProfileDict> = {
   age: "العمر", marital: "الحالة العائلية", ma_single: "أعزب/عزباء", ma_married: "متزوج/ة", ma_divorced: "مطلق/ة", ma_widowed: "أرمل/ة",
   religion: "نمط الحياة الديني", re_secular: "علماني/ة", re_traditional: "تقليدي/ة", re_religious: "متدين/ة", re_haredi: "متدين/ة جدًا", re_other: "آخر",
   religionStyle: "المجتمع / الأسلوب (اختياري)", religionStyleHint: "بكلماتك", errField: "يرجى تعبئة هذا الحقل", errLink: "لا يبدو هذا عنوان موقع",
+  reqHead: "{company} تطلب منك إضافة بعض التفاصيل إلى طلبك لوظيفة: {role}", reqIntro: "يستغرق ذلك دقيقتين تقريبًا. تُضاف هذه التفاصيل فقط، ولا يُعاد فتح الاختبار.",
+  reqPhone: "الهاتف", reqConsent: "أوافق على إرسال هذه التفاصيل إلى صاحب العمل كجزء من طلبي.", reqSend: "إرسال التفاصيل",
+  reqThanks: "شكرًا! تم إرسال تفاصيلك إلى صاحب العمل.", reqThanksEdit: "يمكنك فتح الرابط مرة أخرى للتصحيح.", reqInvalid: "هذا الرابط غير صالح.",
+  reqMailSubject: "{company}: بعض التفاصيل الإضافية لطلبك", reqMailLine: "شكرًا لإكمال الاختبار لوظيفة {role}. تطلب {company} إضافة بعض التفاصيل القصيرة إلى طلبك.", reqMailBtn: "إضافة التفاصيل",
 };
 
 const es: Partial<ProfileDict> = {
@@ -136,6 +188,10 @@ const es: Partial<ProfileDict> = {
   age: "Edad", marital: "Estado civil", ma_single: "Soltero/a", ma_married: "Casado/a", ma_divorced: "Divorciado/a", ma_widowed: "Viudo/a",
   religion: "Estilo de vida religioso", re_secular: "Laico/a", re_traditional: "Tradicional", re_religious: "Religioso/a", re_haredi: "Ultraortodoxo/a", re_other: "Otro",
   religionStyle: "Comunidad / estilo (opcional)", religionStyleHint: "Con tus palabras", errField: "Completa este campo", errLink: "No parece una dirección web",
+  reqHead: "{company} te pide añadir algunos datos a tu candidatura para: {role}", reqIntro: "Son unos dos minutos. Solo se añaden estos datos; la prueba no se vuelve a abrir.",
+  reqPhone: "Teléfono", reqConsent: "Acepto que estos datos se envíen al empleador como parte de mi candidatura.", reqSend: "Enviar datos",
+  reqThanks: "¡Gracias! Tus datos se enviaron al empleador.", reqThanksEdit: "Puedes abrir este enlace de nuevo para corregirlos.", reqInvalid: "Este enlace no es válido.",
+  reqMailSubject: "{company}: algunos datos más para tu candidatura", reqMailLine: "Gracias por completar la prueba para {role}. {company} te pide añadir algunos datos breves a tu candidatura.", reqMailBtn: "Añadir mis datos",
 };
 
 const fr: Partial<ProfileDict> = {
@@ -154,6 +210,10 @@ const fr: Partial<ProfileDict> = {
   age: "Âge", marital: "Situation familiale", ma_single: "Célibataire", ma_married: "Marié(e)", ma_divorced: "Divorcé(e)", ma_widowed: "Veuf / veuve",
   religion: "Mode de vie religieux", re_secular: "Laïque", re_traditional: "Traditionaliste", re_religious: "Religieux/se", re_haredi: "Ultra-orthodoxe", re_other: "Autre",
   religionStyle: "Communauté / courant (facultatif)", religionStyleHint: "Avec vos mots", errField: "Veuillez remplir ce champ", errLink: "Cela ne ressemble pas à une adresse web",
+  reqHead: "{company} vous demande d'ajouter quelques informations à votre candidature pour : {role}", reqIntro: "Cela prend environ deux minutes. Seules ces informations sont ajoutées ; le test n'est pas rouvert.",
+  reqPhone: "Téléphone", reqConsent: "J'accepte que ces informations soient transmises à l'employeur dans le cadre de ma candidature.", reqSend: "Envoyer",
+  reqThanks: "Merci ! Vos informations ont été transmises à l'employeur.", reqThanksEdit: "Vous pouvez rouvrir ce lien pour les corriger.", reqInvalid: "Ce lien n'est pas valide.",
+  reqMailSubject: "{company} : quelques informations de plus pour votre candidature", reqMailLine: "Merci d'avoir passé le test pour {role}. {company} vous demande d'ajouter quelques informations courtes à votre candidature.", reqMailBtn: "Ajouter mes informations",
 };
 
 const de: Partial<ProfileDict> = {
@@ -172,6 +232,10 @@ const de: Partial<ProfileDict> = {
   age: "Alter", marital: "Familienstand", ma_single: "Ledig", ma_married: "Verheiratet", ma_divorced: "Geschieden", ma_widowed: "Verwitwet",
   religion: "Religiöse Lebensweise", re_secular: "Säkular", re_traditional: "Traditionell", re_religious: "Religiös", re_haredi: "Ultraorthodox", re_other: "Andere",
   religionStyle: "Gemeinde / Richtung (freiwillig)", religionStyleHint: "In Ihren Worten", errField: "Bitte ausfüllen", errLink: "Das sieht nicht nach einer Webadresse aus",
+  reqHead: "{company} bittet Sie, Ihrer Bewerbung für {role} ein paar Angaben hinzuzufügen", reqIntro: "Das dauert etwa zwei Minuten. Nur diese Angaben werden ergänzt; der Test wird nicht neu geöffnet.",
+  reqPhone: "Telefon", reqConsent: "Ich bin einverstanden, dass diese Angaben als Teil meiner Bewerbung an den Arbeitgeber gehen.", reqSend: "Angaben senden",
+  reqThanks: "Danke! Ihre Angaben wurden an den Arbeitgeber gesendet.", reqThanksEdit: "Sie können den Link erneut öffnen, um sie zu korrigieren.", reqInvalid: "Dieser Link ist nicht gültig.",
+  reqMailSubject: "{company}: ein paar weitere Angaben zu Ihrer Bewerbung", reqMailLine: "Danke, dass Sie den Test für {role} abgeschlossen haben. {company} bittet Sie, Ihrer Bewerbung ein paar kurze Angaben hinzuzufügen.", reqMailBtn: "Angaben ergänzen",
 };
 
 const DICTS: Record<Locale, Partial<ProfileDict>> = { en, he, ar, es, fr, de };

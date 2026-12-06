@@ -10,7 +10,7 @@ import { secondsUsed, type Answers } from "@/lib/core/room";
 import { balance } from "@/lib/core/credits";
 import { choiceSummary } from "@/lib/core/choice";
 import { ReportView, type ReportData } from "@/components/report-view";
-import { PendingWatcher, PrintButton, RetryButton, UnlockButton } from "@/components/forms/report-actions";
+import { DetailsRequest, PendingWatcher, PrintButton, RetryButton, UnlockButton } from "@/components/forms/report-actions";
 import { ScoreRing } from "@/components/ui";
 import { deleteCandidateAction } from "@/app/actions";
 import { LOCALE_NAMES, isLocale } from "@/i18n";
@@ -88,6 +88,16 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     );
   }
 
+  const pdE = profileDict(locale);
+  const reqStatus = c.detailsCompletedAt ? "" : c.detailsRequestedAt ? pdE.reqAsked.replace("{date}", fmtDate(c.detailsRequestedAt, locale)) : "";
+  const reqBox = (
+    <DetailsRequest
+      subId={s.id}
+      showPhone={Boolean(r.isUnlocked)}
+      L={{ btn: pdE.reqBtn, again: pdE.reqBtnAgain, explain: pdE.reqExplain, sent: pdE.reqSent, noMail: pdE.reqNoMail, copy: pdE.reqCopy, copied: pdE.reqCopied, wa: pdE.reqWa, status: reqStatus }}
+    />
+  );
+
   // Locked: teaser only. Nothing beyond name and match is sent to the browser.
   if (!r.isUnlocked) {
     return (
@@ -122,6 +132,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
             </div>
           </div>
         </div>
+        {reqBox}
         {delForm}
       </div>
     );
@@ -157,6 +168,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     <div className="mx-auto max-w-4xl space-y-5">
       {top}
       <ReportView t={t} r={data} />
+      {reqBox}
       {delForm}
     </div>
   );

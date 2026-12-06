@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Lock, Printer, RefreshCw } from "lucide-react";
-import { retryAction, unlockAction } from "@/app/actions";
+import { Copy, Loader2, Lock, MessageCircle, Printer, RefreshCw, Send } from "lucide-react";
+import { requestDetailsAction, retryAction, unlockAction } from "@/app/actions";
 
 export function UnlockButton({ subId, label, noCredits }: { subId: string; label: string; noCredits: string }) {
   const router = useRouter();
@@ -63,5 +63,53 @@ export function PrintButton({ label }: { label: string }) {
     <button type="button" className="btn-outline no-print" onClick={() => window.print()}>
       <Printer className="h-4 w-4" />{label}
     </button>
+  );
+}
+
+type ReqLabels = { btn: string; again: string; explain: string; sent: string; noMail: string; copy: string; copied: string; wa: string; status: string };
+
+/** Employer: ask a candidate who already took the test to complete their details (separate link, no retake) */
+export function DetailsRequest({ subId, L, showPhone }: { subId: string; L: ReqLabels; showPhone: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [res, setRes] = useState<{ link: string; emailed: boolean; waText: string; phone: string | null } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const wa = (r: NonNullable<typeof res>) => {
+    const d = (r.phone || "").replace(/\D/g, "");
+    const num = showPhone && d ? (d.startsWith("0") ? `972${d.slice(1)}` : d) : "";
+    return `https://wa.me/${num}?text=${encodeURIComponent(r.waText)}`;
+  };
+  return (
+    <div className="no-print card space-y-3">
+      <p className="text-sm text-ink/65">{L.explain}</p>
+      {L.status && <p className="text-sm font-semibold text-ink/70">{L.status}</p>}
+      <button
+        type="button"
+        className="btn-outline"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const r = await requestDetailsAction(subId);
+            if (r.ok) setRes(r);
+            router.refresh();
+          })
+        }
+      >
+        {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+        {L.status ? L.again : L.btn}
+      </button>
+      {res && (
+        <div className="space-y-2 rounded-xl bg-brand/[0.05] p-3 text-sm">
+          <p className="font-semibold">{res.emailed ? `✓ ${L.sent}` : L.noMail}</p>
+          <p dir="ltr" className="break-all rounded-lg bg-white px-2 py-1.5 text-xs">{res.link}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-outline text-sm" onClick={() => { navigator.clipboard?.writeText(res.link); setCopied(true); }}>
+              <Copy className="h-4 w-4" />{copied ? L.copied : L.copy}
+            </button>
+            <a className="btn-outline text-sm" href={wa(res)} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" />{L.wa}</a>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

@@ -36,6 +36,9 @@ const MIGRATIONS: string[] = [
   // Candidate details before the assessment
   "ALTER TABLE job_profiles ADD COLUMN profile_config TEXT",
   "ALTER TABLE candidates ADD COLUMN profile TEXT",
+  "ALTER TABLE candidates ADD COLUMN details_token TEXT",
+  "ALTER TABLE candidates ADD COLUMN details_requested_at INTEGER",
+  "ALTER TABLE candidates ADD COLUMN details_completed_at INTEGER",
 ];
 
 const g = globalThis as unknown as { __hwSchemaReady?: boolean };

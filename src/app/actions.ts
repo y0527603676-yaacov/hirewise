@@ -11,6 +11,7 @@ import { mailConfigured, mailHtml, sendMail } from "@/lib/mail";
 import { LANG_COOKIE, visitorLocale } from "@/lib/locale";
 import { appUrl } from "@/lib/constants";
 import { getT, isLocale, type Locale } from "@/i18n";
+import { requestDetails, saveDetails } from "@/lib/details";
 import { createJob, regenerate, updateProfileConfig, type JobFormResult } from "@/lib/jobs";
 import { deleteSubmission, retryEvaluation, unlockSubmission, type UnlockResult } from "@/lib/evaluation";
 import { createCheckout, type CheckoutResult } from "@/lib/payments";
@@ -89,6 +90,18 @@ export async function createJobAction(raw: Record<string, string>): Promise<JobF
   const r = await createJob(user, raw);
   if (r.ok) revalidatePath("/app");
   return r;
+}
+
+export async function requestDetailsAction(subId: string) {
+  const user = await requireUser();
+  const r = await requestDetails(user, subId);
+  revalidatePath(`/app/reports/${subId}`);
+  return r;
+}
+
+/** Public: the candidate completes details from the follow-up link */
+export async function saveDetailsAction(token: string, raw: { phone: string; consent: boolean; profile: Record<string, unknown> }) {
+  return saveDetails(token, raw);
 }
 
 export async function profileConfigAction(jobId: string, raw: Record<string, string>) {

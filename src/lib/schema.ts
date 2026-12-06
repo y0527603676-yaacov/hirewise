@@ -92,6 +92,9 @@ export const candidates = sqliteTable("candidates", {
   locale: text("locale").notNull(),
   accommodation: integer("accommodation", { mode: "boolean" }).notNull().default(false),
   profile: text("profile"), // JSON CandidateProfile
+  detailsToken: text("details_token"), // follow-up link for completing details after the test
+  detailsRequestedAt: integer("details_requested_at", { mode: "timestamp_ms" }),
+  detailsCompletedAt: integer("details_completed_at", { mode: "timestamp_ms" }),
   createdAt: ts("created_at").notNull(),
 });
 
