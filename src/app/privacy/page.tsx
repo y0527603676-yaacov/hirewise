@@ -18,7 +18,7 @@ export default async function Privacy() {
         ["בינה מלאכותית", "התשובות מנותחות בעזרת מודל של Anthropic (Claude) כדי להכין סיכום, ציונים ושאלות לראיון. הדו״ח הוא כלי תומך בלבד: ההחלטה על גיוס מתקבלת על ידי אדם. המערכת אינה מסיקה ואינה שוקלת תכונות מוגנות, וחוסמת ניסוחים מפלים מצד המעסיק. מועמד רשאי לבקש מהמעסיק הסבר, בדיקה של אדם, או להשיג על ההחלטה."],
         ["ספקים", "Cloudflare (אחסון ושרתים), Anthropic (ניתוח בבינה מלאכותית), Resend (מיילים), Grow ו-Paddle (סליקה). המידע עשוי לעבור לשרתים מחוץ לישראל ולאזור הכלכלי האירופי, בכפוף להתחייבויות הגנה מתאימות."],
         ["שמירה ומחיקה", `נתוני מועמדים נמחקים אוטומטית אחרי ${m} חודשים. מעסיק יכול למחוק מועמד או את כל החשבון בכל עת. מועמד שרוצה עותק, תיקון או מחיקה יכול לפנות למעסיק (המייל מופיע בדף המבחן) או אלינו.`],
-        ["עוגיות", "רק עוגיות הכרחיות: כניסה לחשבון, המשך מבחן ושפה. אין עוגיות פרסום או מעקב."],
+        ["עוגיות", "רק עוגיות הכרחיות: כניסה לחשבון, המשך מבחן ושפה. אין עוגיות פרסום או מעקב. לצורך ספירת מבקרים האתר שומר בדפדפן מזהה אקראי, שאינו מקושר לשם, למייל או לכל פרט אישי אחר."],
         ["זכויות", "לפי חוק הגנת הפרטיות, ה-GDPR וחוקים דומים: עיון, תיקון, מחיקה, הגבלה, ניוד והתנגדות, וזכות לפנות לרשות הגנת הפרטיות או לרשות הפיקוח במדינתכם."],
       ]
     : [
@@ -29,7 +29,7 @@ export default async function Privacy() {
         ["AI", "Answers are analysed with a model from Anthropic (Claude) to prepare a summary, scores and interview questions. The report is decision support only: hiring decisions are made by a person. The system does not infer or weigh protected characteristics and blocks discriminatory criteria from employers. Candidates may ask the employer for an explanation or human review, and may contest a decision (GDPR Art. 22)."],
         ["Processors", "Cloudflare (hosting), Anthropic (AI analysis), Resend (email), Grow and Paddle (payments). Data may be transferred outside Israel and the EEA under appropriate safeguards."],
         ["Retention and deletion", `Candidate data is deleted automatically after ${m} months. Employers can delete a candidate or their whole account at any time. Candidates who want a copy, correction or deletion can contact the employer (shown on the assessment page) or us.`],
-        ["Cookies", "Only necessary cookies: account login, continuing an assessment, and language. No advertising or tracking cookies."],
+        ["Cookies", "Only necessary cookies: account login, continuing an assessment, and language. No advertising or tracking cookies. To count visitors, the site stores a random identifier in your browser; it is not linked to your name, email or any other personal detail."],
         ["Your rights", "Under the GDPR, UK GDPR, Israel's Privacy Protection Law and similar laws: access, rectification, erasure, restriction, portability and objection, and the right to complain to your data protection authority."],
       ];
   return (
