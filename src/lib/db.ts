@@ -16,6 +16,8 @@ const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS evaluation_reports (id TEXT PRIMARY KEY, submission_id TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL, overall_score INTEGER NOT NULL, competence_score INTEGER NOT NULL, culture_fit_score INTEGER NOT NULL, reliability_score INTEGER NOT NULL, executive_summary TEXT NOT NULL, strengths TEXT NOT NULL, red_flags TEXT NOT NULL, recommended_interview_questions TEXT NOT NULL, per_question TEXT NOT NULL DEFAULT '[]', integrity TEXT NOT NULL DEFAULT '{}', report_locale TEXT NOT NULL, is_unlocked INTEGER NOT NULL DEFAULT 0, unlock_source TEXT, unlocked_at INTEGER, created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS transactions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, provider TEXT NOT NULL, provider_ref TEXT, amount INTEGER NOT NULL, currency TEXT NOT NULL, pack TEXT NOT NULL, credits_added INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'PENDING', return_key TEXT NOT NULL, process_id TEXT, process_token TEXT, created_at INTEGER NOT NULL, paid_at INTEGER)`,
   `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  // מדידה: ספירת מבקרים ושלבים, בלי שום פרט מזהה
+  `CREATE TABLE IF NOT EXISTS events (name TEXT NOT NULL, vid TEXT NOT NULL DEFAULT '', day TEXT NOT NULL, extra TEXT NOT NULL DEFAULT '', ts INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_jobs_user ON job_profiles(user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_sub_job ON candidate_submissions(job_profile_id)`,
   `CREATE INDEX IF NOT EXISTS idx_sub_eval ON candidate_submissions(eval_status)`,

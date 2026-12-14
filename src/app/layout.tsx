@@ -1,4 +1,5 @@
 import "./globals.css";
+import { Track } from "@/components/track";
 import type { Metadata, Viewport } from "next";
 import { visitorLocale } from "@/lib/locale";
 import { dirOf, getT } from "@/i18n";
@@ -17,7 +18,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await visitorLocale();
   return (
     <html lang={locale} dir={dirOf(locale)}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Track />
+      </body>
     </html>
   );
 }
