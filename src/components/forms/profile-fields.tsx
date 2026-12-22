@@ -65,6 +65,51 @@ export function ProfileFields({ pd, cfg, v, set, bad }: { pd: ProfileDict; cfg: 
         {text("notes", { hint: pd.notesHint, multi: true })}
       </div>
 
+      {cfg.onboarding && (
+        <div className="space-y-4 rounded-xl border border-brand/20 bg-brand/[0.04] p-4">
+          <div>
+            <h4 className="flex items-center gap-2 font-bold">🔒 {pd.obTitle}</h4>
+            <p className="mt-0.5 text-sm leading-relaxed text-ink/60">{pd.obIntro}</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="p-ob_birthDate">{pd.obBirthDate}</label>
+              <input id="p-ob_birthDate" type="date" dir="ltr" className={`input ${isBad("ob_birthDate") ? "border-red-400" : ""}`} value={v.ob_birthDate || ""} onChange={(e) => set("ob_birthDate", e.target.value)} />
+              {err("ob_birthDate")}
+            </div>
+            <div>
+              <label className="label" htmlFor="p-ob_children">{pd.obChildren}</label>
+              <input id="p-ob_children" inputMode="numeric" dir="ltr" className={`input max-w-[6rem] ${isBad("ob_children") ? "border-red-400" : ""}`} value={v.ob_children || ""} onChange={(e) => set("ob_children", e.target.value)} />
+              {err("ob_children")}
+            </div>
+          </div>
+          <div><span className="label">{pd.obMarital}</span>{chips("ob_marital", MARITAL, "ma")}</div>
+          {v.ob_children && v.ob_children !== "0" && (
+            <div>
+              <label className="label" htmlFor="p-ob_childrenYears">{pd.obChildrenYears}</label>
+              <input id="p-ob_childrenYears" dir="ltr" className={`input ${isBad("ob_childrenYears") ? "border-red-400" : ""}`} value={v.ob_childrenYears || ""} onChange={(e) => set("ob_childrenYears", e.target.value)} />
+              <p className="hint">{pd.obChildrenYearsHint}</p>
+              {err("ob_childrenYears")}
+            </div>
+          )}
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <label className="label" htmlFor="p-ob_street">{pd.obStreet}</label>
+              <input id="p-ob_street" className="input" value={v.ob_street || ""} onChange={(e) => set("ob_street", e.target.value)} />
+            </div>
+            <div>
+              <label className="label" htmlFor="p-ob_city">{pd.obCity}</label>
+              <input id="p-ob_city" className="input" value={v.ob_city || ""} onChange={(e) => set("ob_city", e.target.value)} />
+            </div>
+            <div>
+              <label className="label" htmlFor="p-ob_zip">{pd.obZip}</label>
+              <input id="p-ob_zip" inputMode="numeric" dir="ltr" className={`input max-w-[9rem] ${isBad("ob_zip") ? "border-red-400" : ""}`} value={v.ob_zip || ""} onChange={(e) => set("ob_zip", e.target.value)} />
+              {err("ob_zip")}
+            </div>
+          </div>
+        </div>
+      )}
+
       {(sens.age || sens.marital || sens.religion) && (
         <div className="space-y-4 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
           <div>

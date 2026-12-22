@@ -4,6 +4,7 @@ import { getDb, getSetting, putSetting, rawDb } from "./db";
 import { candidateSubmissions, loginTokens, sessions } from "./schema";
 import { retentionMonths } from "./constants";
 import { deleteSubmission } from "./evaluation";
+import { ONBOARDING_KEEP_DAYS } from "./core/profile";
 
 export async function dailyCleanup(force = false) {
   const last = Number(await getSetting("cleanup.last")) || 0;
@@ -15,6 +16,9 @@ export async function dailyCleanup(force = false) {
   for (const o of old) await deleteSubmission(o.id);
   await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
   await db.delete(loginTokens).where(or(lt(loginTokens.expiresAt, new Date(Date.now() - 86400_000)), and(isNotNull(loginTokens.usedAt), lt(loginTokens.createdAt, new Date(Date.now() - 86400_000)))));
+  // פרטי הקמת עובד של מי שלא התקבל נמחקים אחרי ONBOARDING_KEEP_DAYS
+  const DBo = await rawDb();
+  await DBo.prepare(`UPDATE candidates SET onboarding = NULL WHERE onboarding IS NOT NULL AND hired_at IS NULL AND created_at < ?`).bind(Date.now() - ONBOARDING_KEEP_DAYS * 86400_000).run();
   // Abandoned checkouts older than 30 days
   const DB = await rawDb();
   await DB.prepare(`DELETE FROM transactions WHERE status = 'PENDING' AND created_at < ?`).bind(Date.now() - 30 * 86400_000).run();

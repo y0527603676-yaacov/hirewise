@@ -41,6 +41,9 @@ const MIGRATIONS: string[] = [
   "ALTER TABLE candidates ADD COLUMN details_token TEXT",
   "ALTER TABLE candidates ADD COLUMN details_requested_at INTEGER",
   "ALTER TABLE candidates ADD COLUMN details_completed_at INTEGER",
+  // פרטים להקמת עובד (טופס 101), נעולים עד שהמעסיק מסמן שהמועמד התקבל
+  "ALTER TABLE candidates ADD COLUMN onboarding TEXT",
+  "ALTER TABLE candidates ADD COLUMN hired_at INTEGER",
 ];
 
 const g = globalThis as unknown as { __hwSchemaReady?: boolean };

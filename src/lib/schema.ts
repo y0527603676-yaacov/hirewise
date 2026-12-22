@@ -95,6 +95,8 @@ export const candidates = sqliteTable("candidates", {
   detailsToken: text("details_token"), // follow-up link for completing details after the test
   detailsRequestedAt: integer("details_requested_at", { mode: "timestamp_ms" }),
   detailsCompletedAt: integer("details_completed_at", { mode: "timestamp_ms" }),
+  onboarding: text("onboarding"), // JSON OnboardingDetails: נעול עד hiredAt, לא נשלח להערכה
+  hiredAt: integer("hired_at", { mode: "timestamp_ms" }),
   createdAt: ts("created_at").notNull(),
 });
 

@@ -11,7 +11,7 @@ const KEY: Record<Sensitive, string> = { age: "sAge", marital: "sMarital", relig
 
 /** Form values for an existing configuration */
 export function configToValues(c: ProfileConfig): V {
-  const v: V = { pLicense: c.license ? "1" : "", pAdult: c.adult ? "1" : "" };
+  const v: V = { pLicense: c.license ? "1" : "", pAdult: c.adult ? "1" : "", pOnboarding: c.onboarding ? "1" : "" };
   for (const k of Object.keys(KEY) as Sensitive[]) if (c.sensitive?.[k]) { v[`${KEY[k]}On`] = "1"; v[KEY[k]] = c.sensitive[k]!; }
   return v;
 }
@@ -35,6 +35,7 @@ export function ProfileConfigFields({ pd, jurisdiction, v, set, issues }: { pd: 
         <span className="label">{pd.cfgExtra}</span>
         {toggle("pLicense", pd.cfgLicense)}
         {toggle("pAdult", pd.cfgAdult)}
+        {jurisdiction === "IL" && toggle("pOnboarding", `🔒 ${pd.cfgOnboarding}`)}
       </div>
       <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
         <h4 className="flex items-center gap-2 font-bold"><ShieldAlert className="h-4 w-4 text-amber-700" />{pd.cfgSensTitle}</h4>

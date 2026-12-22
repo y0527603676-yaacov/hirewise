@@ -11,7 +11,7 @@ import { mailConfigured, mailHtml, sendMail } from "@/lib/mail";
 import { LANG_COOKIE, visitorLocale } from "@/lib/locale";
 import { appUrl } from "@/lib/constants";
 import { getT, isLocale, type Locale } from "@/i18n";
-import { requestDetails, saveDetails } from "@/lib/details";
+import { requestDetails, saveDetails, setHired } from "@/lib/details";
 import { createJob, regenerate, updateProfileConfig, type JobFormResult } from "@/lib/jobs";
 import { deleteSubmission, retryEvaluation, unlockSubmission, type UnlockResult } from "@/lib/evaluation";
 import { createCheckout, type CheckoutResult } from "@/lib/payments";
@@ -97,6 +97,14 @@ export async function requestDetailsAction(subId: string) {
   const r = await requestDetails(user, subId);
   revalidatePath(`/app/reports/${subId}`);
   return r;
+}
+
+/** המעסיק: סימון שהמועמד התקבל לעבודה (פותח את פרטי הקמת העובד) או ביטול הסימון */
+export async function setHiredAction(subId: string, hired: boolean) {
+  const user = await requireUser();
+  const ok = await setHired(user, subId, hired);
+  revalidatePath(`/app/reports/${subId}`);
+  return ok;
 }
 
 /** Public: the candidate completes details from the follow-up link */

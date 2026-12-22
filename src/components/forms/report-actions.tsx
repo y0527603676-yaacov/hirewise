@@ -2,7 +2,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Loader2, Lock, MessageCircle, Printer, RefreshCw, Send } from "lucide-react";
-import { requestDetailsAction, retryAction, unlockAction } from "@/app/actions";
+import { requestDetailsAction, retryAction, setHiredAction, unlockAction } from "@/app/actions";
 
 export function UnlockButton({ subId, label, noCredits }: { subId: string; label: string; noCredits: string }) {
   const router = useRouter();
@@ -109,6 +109,46 @@ export function DetailsRequest({ subId, L, showPhone }: { subId: string; L: ReqL
             <a className="btn-outline text-sm" href={wa(res)} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" />{L.wa}</a>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+type ObLabels = { title: string; locked: string; filled: string; notFilled: string; hire: string; confirm: string; undo: string; hiredOn: string; copy: string; copied: string; missing: string };
+
+/** פרטים להקמת עובד: נעולים עד שהמעסיק מסמן "התקבל". השורות מגיעות מהשרת רק אחרי הסימון. */
+export function OnboardingBox({ subId, L, hired, filled, rows, copyText }: { subId: string; L: ObLabels; hired: boolean; filled: boolean; rows: { label: string; value: string }[]; copyText: string }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [copied, setCopied] = useState(false);
+  const act = (h: boolean) => start(async () => { await setHiredAction(subId, h); router.refresh(); });
+  return (
+    <div className="no-print card space-y-3">
+      <h3 className="font-bold">🔒 {L.title}</h3>
+      {!hired ? (
+        <>
+          <p className="text-sm text-ink/65">{L.locked}</p>
+          <p className="text-sm font-semibold text-ink/70">{filled ? L.filled : L.notFilled}</p>
+          <button type="button" className="btn-primary" disabled={pending} onClick={() => { if (window.confirm(L.confirm)) act(true); }}>
+            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{L.hire}
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="text-sm font-semibold text-mint">✓ {L.hiredOn}</p>
+          <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr]">
+            {rows.map((r) => (
+              <div key={r.label} className="contents"><dt className="text-ink/55">{r.label}</dt><dd className="font-medium">{r.value}</dd></div>
+            ))}
+          </dl>
+          {!filled && <p className="text-sm text-ink/60">{L.missing}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-outline text-sm" onClick={() => { navigator.clipboard?.writeText(copyText); setCopied(true); }}>
+              <Copy className="h-4 w-4" />{copied ? L.copied : L.copy}
+            </button>
+            <button type="button" className="btn-ghost text-sm text-ink/50" disabled={pending} onClick={() => act(false)}>{L.undo}</button>
+          </div>
+        </>
       )}
     </div>
   );

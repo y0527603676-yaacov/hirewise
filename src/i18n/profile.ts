@@ -1,5 +1,5 @@
 import type { Locale } from "./index";
-import type { CandidateProfile, ProfileConfig, Sensitive } from "@/lib/core/profile";
+import { ageOn, type CandidateProfile, type OnboardingDetails, type ProfileConfig, type Sensitive } from "@/lib/core/profile";
 
 /** Texts for the candidate-details step, the employer's settings and the report box. */
 const en = {
@@ -76,6 +76,21 @@ const en = {
   reqDoneMailSubject: "{name} completed their details",
   reqDoneMailLine: "{name} completed the details for {role}. They now appear in the report.",
   reqOpenReport: "Open the report",
+  // onboarding (Form 101), sealed until hired
+  obTitle: "Details for setting you up as an employee (Form 101)",
+  obIntro: "Optional. These details are sealed: the employer cannot see them while deciding, and they are not part of your score. They open only if you are hired, so payroll can set you up without another form. If you are not hired, they are deleted automatically.",
+  obBirthDate: "Date of birth", obMarital: "Family status", obChildren: "Number of children",
+  obChildrenYears: "Children's birth years", obChildrenYearsHint: "e.g. 2015, 2018 (used for tax credit points)",
+  obStreet: "Street and house number", obCity: "City", obZip: "Postal code (7 digits)",
+  cfgOnboarding: "Collect details for setting up the employee (Form 101): date of birth, family status, children and address. They stay sealed until you mark the candidate as hired, so you will not see them while deciding.",
+  obRepTitle: "Details for setting up the employee (Form 101)",
+  obLocked: "Sealed. These details open only after you mark that the candidate was hired, so they cannot affect the hiring decision.",
+  obFilled: "The candidate filled them in.", obNotFilled: "The candidate did not fill them in.",
+  obHireBtn: "The candidate was hired", obHireConfirm: "Confirm that you decided to hire this candidate. The setup details will open.",
+  obUnhire: "Undo", obHiredOn: "Marked as hired on {date}",
+  obCopy: "Copy for payroll", obCopied: "Copied", obCopyHead: "Employee setup details: {name}",
+  obMissing: "Missing details can be completed with the 'complete details' link below.",
+  obAge: "age {n}", obEmpty: "Not filled in", obCandidate: "Name", obAddress: "Address",
 };
 export type ProfileDict = typeof en;
 
@@ -148,6 +163,20 @@ const he: ProfileDict = {
   reqDoneMailSubject: "{name} השלים/ה את הפרטים",
   reqDoneMailLine: "{name} השלים/ה את הפרטים לתפקיד {role}. הם מופיעים עכשיו בדו\"ח.",
   reqOpenReport: "לפתיחת הדו\"ח",
+  obTitle: "פרטים להקמתך כעובד/ת (טופס 101)",
+  obIntro: "לא חובה. הפרטים האלה נעולים: המעסיק לא רואה אותם בזמן ההחלטה, והם לא חלק מהציון. הם נפתחים רק אם תתקבל/י לעבודה, כדי שהנהלת החשבונות תקים אותך בלי טופס נוסף. אם לא תתקבל/י, הם נמחקים אוטומטית.",
+  obBirthDate: "תאריך לידה", obMarital: "מצב משפחתי", obChildren: "מספר ילדים",
+  obChildrenYears: "שנות הלידה של הילדים", obChildrenYearsHint: "למשל 2015, 2018 (לחישוב נקודות זיכוי)",
+  obStreet: "רחוב ומספר בית", obCity: "יישוב", obZip: "מיקוד (7 ספרות)",
+  cfgOnboarding: "איסוף פרטים להקמת העובד (טופס 101): תאריך לידה, מצב משפחתי, ילדים וכתובת. הפרטים נשארים נעולים עד שתסמן שהמועמד התקבל, כך שלא תראה אותם בזמן ההחלטה.",
+  obRepTitle: "פרטים להקמת העובד (טופס 101)",
+  obLocked: "נעול. הפרטים ייפתחו רק אחרי שתסמן שהמועמד התקבל לעבודה, כדי שלא ישפיעו על ההחלטה.",
+  obFilled: "המועמד מילא את הפרטים.", obNotFilled: "המועמד לא מילא את הפרטים.",
+  obHireBtn: "המועמד התקבל לעבודה", obHireConfirm: "לאשר שהחלטת לקבל את המועמד לעבודה? פרטי ההקמה ייפתחו.",
+  obUnhire: "ביטול", obHiredOn: "סומן כהתקבל ב-{date}",
+  obCopy: "העתקה להנהלת החשבונות", obCopied: "הועתק", obCopyHead: "פרטים להקמת עובד: {name}",
+  obMissing: "פרטים חסרים אפשר להשלים בקישור \"השלמת פרטים\" שלמטה.",
+  obAge: "בן/בת {n}", obEmpty: "לא מולא", obCandidate: "שם", obAddress: "כתובת",
 };
 
 const ar: Partial<ProfileDict> = {
@@ -275,4 +304,21 @@ export function profileRows(p: CandidateProfile, cfg: ProfileConfig, locale: Loc
     sensitive.push({ key: "religion", label: d.religion, value: p.religionStyle ? `${base} · ${p.religionStyle}` : base });
   }
   return { rows, sensitive };
+}
+
+/** שורות פרטי הקמת העובד (רק אחרי סימון "התקבל") */
+export function onboardingRows(d: OnboardingDetails | null, locale: Locale, now = new Date()): ProfileRow[] {
+  const pd = profileDict(locale);
+  const L = pd as unknown as Record<string, string>;
+  const v = d || {};
+  const bd = v.birthDate ? v.birthDate.split("-").reverse().join("/") : "";
+  const age = v.birthDate ? ageOn(v.birthDate, now) : null;
+  const addr = [v.street, v.city, v.zip].filter(Boolean).join(", ");
+  return [
+    { key: "birthDate", label: pd.obBirthDate, value: bd ? (age !== null ? `${bd} (${pd.obAge.replace("{n}", String(age))})` : bd) : pd.obEmpty },
+    { key: "marital", label: pd.obMarital, value: v.marital ? L[`ma_${v.marital}`] || v.marital : pd.obEmpty },
+    { key: "children", label: pd.obChildren, value: v.children !== undefined ? String(v.children) : pd.obEmpty },
+    { key: "childrenYears", label: pd.obChildrenYears, value: v.childrenYears?.length ? v.childrenYears.join(", ") : pd.obEmpty },
+    { key: "address", label: pd.obAddress, value: addr || pd.obEmpty },
+  ];
 }

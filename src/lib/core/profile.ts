@@ -26,6 +26,8 @@ export type ProfileConfig = {
   adult?: boolean;
   /** Approved sensitive fields with the employer's job-related reason (shown to the candidate) */
   sensitive?: Partial<Record<Sensitive, string>>;
+  /** Israel: details for setting up the employee (Form 101), sealed until the employer marks the candidate as hired */
+  onboarding?: boolean;
 };
 
 export type CandidateProfile = {
@@ -48,6 +50,7 @@ export function parseConfig(json: string | null | undefined): ProfileConfig {
     const sens: Partial<Record<Sensitive, string>> = {};
     for (const k of SENSITIVE) if (typeof c.sensitive?.[k] === "string" && c.sensitive[k]!.trim().length >= REASON_MIN) sens[k] = s(c.sensitive[k], 300);
     if (Object.keys(sens).length) out.sensitive = sens;
+    if (c.onboarding) out.onboarding = true;
     return out;
   } catch {
     return {};
@@ -57,6 +60,7 @@ export function parseConfig(json: string | null | undefined): ProfileConfig {
 /** Reads the employer's choices from a form: pLicense, pAdult, and sAge / sMarital / sReligion (the reasons). */
 export function configFromForm(raw: Record<string, unknown>, jurisdiction: string): { config: ProfileConfig; requested: Partial<Record<Sensitive, string>>; short: Sensitive[] } {
   const config: ProfileConfig = { license: raw.pLicense === "1" || raw.pLicense === true, adult: raw.pAdult === "1" || raw.pAdult === true };
+  if (jurisdiction === "IL" && (raw.pOnboarding === "1" || raw.pOnboarding === true)) config.onboarding = true;
   const requested: Partial<Record<Sensitive, string>> = {};
   const short: Sensitive[] = [];
   const keys: Record<Sensitive, string> = { age: "sAge", marital: "sMarital", religion: "sReligion" };
@@ -138,4 +142,79 @@ export function sensitivePart(p: CandidateProfile): Pick<CandidateProfile, "age"
   if (p.religion) out.religion = p.religion;
   if (p.religionStyle) out.religionStyle = p.religionStyle;
   return out;
+}
+
+/**
+ * פרטים להקמת עובד (טופס 101): תאריך לידה, מצב משפחתי, ילדים וכתובת.
+ * נאספים באותו טופס לפני המבחן, אבל נשמרים בעמודה נפרדת (candidates.onboarding):
+ * לא נשלחים להערכה, לא מוצגים בדוח, ונפתחים למעסיק רק אחרי שסימן שהמועמד התקבל.
+ * מותר לא למלא. אצל מי שלא התקבל הם נמחקים אחרי ONBOARDING_KEEP_DAYS.
+ * המפתחות בטופס מתחילים ב-ob_ כדי שלא יתערבבו בפרטי ההתאמה.
+ */
+export type OnboardingDetails = {
+  birthDate?: string; // YYYY-MM-DD
+  marital?: string;
+  children?: number;
+  childrenYears?: number[];
+  street?: string;
+  city?: string;
+  zip?: string;
+};
+export const ONBOARDING_KEEP_DAYS = 60;
+export const ONBOARDING_KEYS = ["birthDate", "marital", "children", "childrenYears", "street", "city", "zip"] as const;
+
+export function cleanOnboarding(raw: Record<string, unknown> | undefined, cfg: ProfileConfig, now = new Date()): { data: OnboardingDetails | null; bad: string[] } {
+  if (!cfg.onboarding) return { data: null, bad: [] };
+  const r = raw || {};
+  const d: OnboardingDetails = {};
+  const bad: string[] = [];
+  const bd = s(r.ob_birthDate, 10);
+  if (bd) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(bd);
+    const dt = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+    const ok = dt && dt.getUTCDate() === +m![3] && +m![1] >= now.getUTCFullYear() - 90 && dt.getTime() <= now.getTime() - 14 * 365.25 * 86400_000;
+    if (ok) d.birthDate = bd;
+    else bad.push("ob_birthDate");
+  }
+  d.marital = one(MARITAL.filter((x) => x !== "na"), r.ob_marital);
+  const kids = String(r.ob_children ?? "").trim();
+  if (kids) {
+    const n = Number(kids);
+    if (Number.isInteger(n) && n >= 0 && n <= 20) d.children = n;
+    else bad.push("ob_children");
+  }
+  const years = s(r.ob_childrenYears, 120);
+  if (years) {
+    const list = years.split(/[\s,;/]+/).filter(Boolean).map(Number);
+    const y = now.getUTCFullYear();
+    if (list.length && list.every((v) => Number.isInteger(v) && v >= y - 60 && v <= y)) d.childrenYears = list.slice(0, 20);
+    else bad.push("ob_childrenYears");
+  }
+  const street = s(r.ob_street, 120), city = s(r.ob_city, 60), zip = s(r.ob_zip, 7).replace(/\D/g, "");
+  if (street) d.street = street;
+  if (city) d.city = city;
+  if (zip) {
+    if (zip.length === 7) d.zip = zip;
+    else bad.push("ob_zip");
+  }
+  for (const k of Object.keys(d) as (keyof OnboardingDetails)[]) if (d[k] === undefined) delete d[k];
+  return { data: Object.keys(d).length ? d : null, bad };
+}
+
+export function parseOnboarding(json: string | null | undefined): OnboardingDetails | null {
+  try {
+    const d = JSON.parse(json || "null") as OnboardingDetails | null;
+    return d && typeof d === "object" ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+/** גיל במלאות היום, לפי תאריך הלידה */
+export function ageOn(birthDate: string, now = new Date()): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
+  if (!m) return null;
+  let a = now.getUTCFullYear() - +m[1];
+  if (now.getUTCMonth() + 1 < +m[2] || (now.getUTCMonth() + 1 === +m[2] && now.getUTCDate() < +m[3])) a--;
+  return a;
 }

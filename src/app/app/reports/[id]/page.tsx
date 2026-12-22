@@ -10,12 +10,12 @@ import { secondsUsed, type Answers } from "@/lib/core/room";
 import { balance } from "@/lib/core/credits";
 import { choiceSummary } from "@/lib/core/choice";
 import { ReportView, type ReportData } from "@/components/report-view";
-import { DetailsRequest, PendingWatcher, PrintButton, RetryButton, UnlockButton } from "@/components/forms/report-actions";
+import { DetailsRequest, OnboardingBox, PendingWatcher, PrintButton, RetryButton, UnlockButton } from "@/components/forms/report-actions";
 import { ScoreRing } from "@/components/ui";
 import { deleteCandidateAction } from "@/app/actions";
 import { LOCALE_NAMES, isLocale } from "@/i18n";
-import { profileDict, profileRows } from "@/i18n/profile";
-import { parseConfig, parseProfile } from "@/lib/core/profile";
+import { onboardingRows, profileDict, profileRows } from "@/i18n/profile";
+import { parseConfig, parseOnboarding, parseProfile } from "@/lib/core/profile";
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -98,6 +98,23 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     />
   );
 
+  // פרטי הקמת עובד: השורות נשלחות לדפדפן רק אחרי סימון "התקבל"
+  const jobCfg = parseConfig(j.profileConfig);
+  const obData = parseOnboarding(c.onboarding);
+  const hired = Boolean(c.hiredAt);
+  const obRows = hired ? onboardingRows(obData, locale).map(({ label, value }) => ({ label, value })) : [];
+  const obCopy = hired ? [pdE.obCopyHead.replace("{name}", c.fullName), `${pdE.repEmail}: ${c.email}`, c.phone ? `${pdE.repPhone}: ${c.phone}` : "", ...obRows.map((x) => `${x.label}: ${x.value}`)].filter(Boolean).join("\n") : "";
+  const obBox = jobCfg.onboarding || obData || hired ? (
+    <OnboardingBox
+      subId={s.id}
+      hired={hired}
+      filled={Boolean(obData)}
+      rows={obRows}
+      copyText={obCopy}
+      L={{ title: pdE.obRepTitle, locked: pdE.obLocked, filled: pdE.obFilled, notFilled: pdE.obNotFilled, hire: pdE.obHireBtn, confirm: pdE.obHireConfirm, undo: pdE.obUnhire, hiredOn: hired ? pdE.obHiredOn.replace("{date}", fmtDate(c.hiredAt, locale)) : "", copy: pdE.obCopy, copied: pdE.obCopied, missing: pdE.obMissing }}
+    />
+  ) : null;
+
   // Locked: teaser only. Nothing beyond name and match is sent to the browser.
   if (!r.isUnlocked) {
     return (
@@ -132,6 +149,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
             </div>
           </div>
         </div>
+        {obBox}
         {reqBox}
         {delForm}
       </div>
@@ -168,6 +186,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     <div className="mx-auto max-w-4xl space-y-5">
       {top}
       <ReportView t={t} r={data} />
+      {obBox}
       {reqBox}
       {delForm}
     </div>

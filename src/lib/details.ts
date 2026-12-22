@@ -8,7 +8,7 @@ import { getDb } from "./db";
 import { candidates, candidateSubmissions, jobProfiles, users, type User } from "./schema";
 import { appUrl, notifyAddress } from "./constants";
 import { mailConfigured, mailHtml, sendMail } from "./mail";
-import { cleanProfile, parseConfig, parseProfile } from "./core/profile";
+import { cleanOnboarding, cleanProfile, parseConfig, parseProfile } from "./core/profile";
 import { profileDict } from "@/i18n/profile";
 import { isLocale, type Locale } from "@/i18n";
 
@@ -74,11 +74,12 @@ export async function saveDetails(token: string, raw: { phone: string; consent: 
   if (phone.replace(/\D/g, "").length < 7) bad.push("phone");
   if (!raw.consent) bad.push("consent");
   const { profile, bad: badProfile } = cleanProfile(raw.profile, found.config);
-  bad.push(...badProfile.map((k) => `p.${k}`));
+  const ob = cleanOnboarding(raw.profile, found.config);
+  bad.push(...badProfile.map((k) => `p.${k}`), ...ob.bad.map((k) => `p.${k}`));
   if (bad.length) return { ok: false, code: "invalid", fields: bad };
   const db = await getDb();
   const first = !found.candidate.detailsCompletedAt;
-  await db.update(candidates).set({ phone, profile: JSON.stringify(profile), detailsCompletedAt: new Date() }).where(eq(candidates.id, found.candidate.id));
+  await db.update(candidates).set({ phone, profile: JSON.stringify(profile), ...(ob.data ? { onboarding: JSON.stringify(ob.data) } : {}), detailsCompletedAt: new Date() }).where(eq(candidates.id, found.candidate.id));
   // Tell the employer (first time only)
   if (first && mailConfigured()) {
     const to = notifyAddress(found.owner);
@@ -95,4 +96,19 @@ export async function saveDetails(token: string, raw: { phone: string; consent: 
     }
   }
   return { ok: true };
+}
+
+/** המעסיק מסמן שהמועמד התקבל (או מבטל). רק אז נפתחים פרטי הקמת העובד. */
+export async function setHired(user: User, subId: string, hired: boolean): Promise<boolean> {
+  const db = await getDb();
+  const [row] = await db
+    .select({ cid: candidates.id, owner: jobProfiles.userId, status: candidateSubmissions.status })
+    .from(candidateSubmissions)
+    .innerJoin(candidates, eq(candidates.id, candidateSubmissions.candidateId))
+    .innerJoin(jobProfiles, eq(jobProfiles.id, candidateSubmissions.jobProfileId))
+    .where(eq(candidateSubmissions.id, subId))
+    .limit(1);
+  if (!row || row.owner !== user.id || row.status !== "COMPLETED") return false;
+  await db.update(candidates).set({ hiredAt: hired ? new Date() : null }).where(eq(candidates.id, row.cid));
+  return true;
 }
